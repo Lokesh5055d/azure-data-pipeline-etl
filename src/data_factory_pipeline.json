@@ -1,0 +1,50 @@
+{
+  "name": "ETL_Pipeline_Main",
+  "properties": {
+    "activities": [
+      {
+        "name": "IngestFromSQL",
+        "type": "Copy",
+        "inputs": [
+          {
+            "referenceName": "SqlServerDataset",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "DataLakeDataset",
+            "type": "DatasetReference"
+          }
+        ]
+      },
+      {
+        "name": "TransformData",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "IngestFromSQL",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "typeProperties": {
+          "notebookPath": "/notebooks/data_transformation",
+          "baseParameters": {
+            "input_path": "@pipeline().parameters.inputPath",
+            "output_path": "@pipeline().parameters.outputPath"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "inputPath": {
+        "type": "string",
+        "defaultValue": "/raw/data"
+      },
+      "outputPath": {
+        "type": "string",
+        "defaultValue": "/processed/data"
+      }
+    }
+  }
+}
